@@ -60,13 +60,14 @@ def main() -> int:
     except Exception as exc:
         errors.append(f"Invalid {PLUGIN_JSON.relative_to(ROOT)}: {exc}")
 
-    # 2. Version alignment between plugin.json and main SKILL.md
+    # 2. Version alignment between plugin.json (base semver) and main SKILL.md
     main_fm = parse_frontmatter(MAIN_SKILL)
     workflow_version = main_fm.get("workflow-version", "")
-    if plugin_version and workflow_version != plugin_version:
+    base_plugin_version = plugin_version.split("+", 1)[0] if plugin_version else ""
+    if base_plugin_version and workflow_version != base_plugin_version:
         errors.append(
-            f"Version mismatch: plugin.json has '{plugin_version}', "
-            f"SKILL.md metadata.workflow-version has '{workflow_version}'"
+            f"Version mismatch: plugin.json base version '{base_plugin_version}' "
+            f"(raw '{plugin_version}'), SKILL.md metadata.workflow-version has '{workflow_version}'"
         )
 
     # 3. Skill frontmatter & directory name alignment
