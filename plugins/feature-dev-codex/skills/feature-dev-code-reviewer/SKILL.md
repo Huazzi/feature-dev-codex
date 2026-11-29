@@ -60,7 +60,7 @@ Assign a confidence score from 0 to 100. Report only findings at 80 or above unl
 Two further kinds of finding meet the same bar when they carry their own evidence:
 
 - **Convention** (category `convention`): the changed code departs from a written repository rule or from the reference implementation named in the plan. Cite the rule path or the reference file, and the changed lines that depart from it. Examples: code placed in a package or layer the reference implementation does not use, a different HTTP tool, exception style, or response model than the existing code.
-- **Complexity** (category `complexity`): the change adds a component, store, or abstraction that `architecture.md` neither lists in its complexity justification nor plans, or re-implements a capability that already exists in the repository. Cite the changed lines and the existing code path or approved plan entry it contradicts.
+- **Complexity** (category `complexity`): the change adds a component, store, or abstraction that is neither planned in `architecture.md` nor justified in `design-review.md` (complexity justification), or re-implements a capability that already exists in the repository. Cite the changed lines and the existing code path or approved plan entry it contradicts.
 
 Compare the change with the approved plan: file map, module decisions, and not-doing list. A planned element that is missing or an unplanned element that appears is a finding when the difference affects behavior, maintainability, or an agreed contract.
 

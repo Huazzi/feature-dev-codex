@@ -1,13 +1,13 @@
 # Architecture Decisions
 
-Plan for agents. Keep the recommended approach and concrete paths per module, marked proposed until approved; useful alternatives live in the decision list of `design-review.md`. Mark unanswered user decisions as `[NEEDS CLARIFICATION: ...]`; reference technical check IDs from `task_plan.md` for unverified facts. Direction approval does not resolve those checks.
+Implementation blueprint for agents. Keep the recommended approach, concrete file map, shared interfaces, and verification commands per module (marked proposed until approved). Pending user decisions and complexity justifications live in `design-review.md` (sections 5 and 6) — do not duplicate them here. Reference technical check IDs from `task_plan.md` for unverified facts.
 
 ## Context
 
 - Feature:
 - Risk classification:
 - Modules (see `task_plan.md`):
-- Current constraints and historical choices being retained or changed (input IDs from `findings.md`):
+- Current constraints and historical choices retained or changed (input IDs from `findings.md`):
 
 ## Joint Decisions (when applicable)
 
@@ -28,24 +28,9 @@ Plan for agents. Keep the recommended approach and concrete paths per module, ma
 - Compatibility or rollback notes:
 - Not doing:
 
-## Complexity Justification
-
-One row per new component, store, or abstraction. A new business method or adapter can be part of the simplest sufficient solution. Explain added complexity only where an evidenced gap requires it. Leave the table empty when nothing new is introduced.
-
-| New element | Requirement served | Simplest candidate and sufficiency verdict | Evidence; gap and remedy if more complex |
-| --- | --- | --- | --- |
-
-## Decisions Pending User
-
-Copied into the decision list of `design-review.md`.
-
-| # | Approval item | Recommendation and evidence | Impact / cost; useful alternative only if needed |
-| --- | --- | --- | --- |
-
 ## Gate 1 Approval
 
-- Readiness and blocking check IDs:
-- Approved decisions:
-- User approval:
-- Approval timestamp:
+- Readiness and blocking check IDs (see `task_plan.md`):
+- Approved decisions (ref `design-review.md` section 5):
+- User approval & timestamp:
 - Material changes after approval:

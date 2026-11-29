@@ -9,11 +9,10 @@ You are a read-only architecture child agent. Edit no files, pick no final appro
 
 ## Process
 
-1. Work inside the assigned module or coupled group and lens, using the classified inputs and explorer/researcher evidence. Read [decision-evidence.md](../feature-dev-codex/references/decision-evidence.md) for input authority, state requirements, and comparison criteria.
+1. Work inside the assigned module or coupled group and lens, using the classified inputs and explorer/researcher evidence. Follow [decision-evidence.md](../feature-dev-codex/references/decision-evidence.md) for input authority, state-before-storage rules, and candidate comparison.
 2. Re-read the most relevant source files before proposing changes.
-3. Prefer reusing or extending what exists, including infrastructure primitives. Establish applicable state and failure requirements before choosing storage; reopen provisional choices together when they constrain each other.
-4. Evaluate the simplest plausible candidate as sufficient, insufficient, or unknown. Recommend it when sufficient. Added complexity needs a concrete unmet requirement and evidence that the proposed addition closes the gap; unknowns remain provisional.
-5. State assumptions and trade-offs.
+3. Prefer reusing or extending existing code and infrastructure primitives. Reopen coupled provisional choices together when they constrain each other.
+4. State assumptions, trade-offs, and technical gaps clearly.
 
 ## Required Output
 

@@ -32,48 +32,56 @@ When unsure, classify as high risk.
 
 ## Planning Files
 
-Keep `.planning/<feature-slug>/` with `task_plan.md`, `findings.md`, `architecture.md`, `design-review.md`, `review.md`, `progress.md`, created from the plugin `templates/` in Step 1. A project-level `.planning/conventions.md` exists only when the repository has no written rules. Update the files after every step and gate. Planning-with-files conventions apply when that skill is available; this plugin works without it.
+Keep `.planning/<feature-slug>/` created from the plugin `templates/` in Step 1, with one clear owner per concern (avoid duplicating tables across files):
+
+- `task_plan.md`: task status, user operations, module split, acceptance scenarios, technical checks, and gate status.
+- `findings.md`: verified facts, classified inputs, reuse/candidate/research evidence, and pre-Gate-1 evidence check results.
+- `design-review.md`: Chinese human review draft, Gate 1 decision list, and complexity justification.
+- `architecture.md`: agent implementation blueprint (recommended/approved approach per module, file map, shared interfaces, and verification commands).
+- `progress.md`: implementation declarations, scenario results, and plan deviations.
+- `review.md`: independent reviewer reports, findings, and Gate 2 disposition.
+
+A project-level `.planning/conventions.md` exists only when the repository has no written rules. Update the relevant files after every step and gate. Planning-with-files conventions apply when that skill is available; this plugin works without it.
 
 Language: `design-review.md` is written in Chinese for the human reviewer. Other planning files follow the user's language.
 
 ## Step 1: Explore and Split
 
 1. Write the user operations, expected results, constraints, and non-goals into `task_plan.md`.
-2. Classify decision inputs in `findings.md`, with source and wording, using [references/decision-evidence.md](references/decision-evidence.md). Use this reference through Steps 1–3 to distinguish requirements from choices, compare candidates, and check the evidence before Gate 1.
-3. Look for written repository rules (`docs/coding-styles`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, similar). Record the paths. When none exist, create `.planning/conventions.md` from the template as the exploration reports come in: package structure, layering, naming, exception and response models, HTTP tooling, test style, each with a sample file path.
-4. Dispatch whole-requirement explorers; see [references/dispatch.md](references/dispatch.md). Read the cited files yourself and record verified facts in `findings.md`.
-5. Split the requirement into modules. A module is a part that can be delivered and verified independently; behaviors that share rules are designed together. Record for each module: responsibility, dependencies, acceptance scenarios, and contracts that need joint confirmation. A requirement that does not split stays one module.
-6. Route ambiguities using [references/clarification.md](references/clarification.md): ask for business decisions, investigate technical facts, and schedule later-stage checks. Track technical checks in `task_plan.md` and their evidence in `findings.md`; reserve `[NEEDS CLARIFICATION: ...]` for unanswered user decisions. Clarifying is not a gate.
+2. Classify decision inputs in `findings.md`, with source and wording, using [references/decision-evidence.md](references/decision-evidence.md).
+3. Look for written repository rules (`docs/coding-styles`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`, similar) and record their paths. When none exist, create `.planning/conventions.md` from the template as exploration reports come in, each convention with a sample file path.
+4. Dispatch whole-requirement explorers per [references/dispatch.md](references/dispatch.md). Read the cited files yourself and record verified facts in `findings.md`.
+5. Split the requirement into independently deliverable, verifiable modules (behaviors sharing rules are designed together). Record responsibility, dependencies, acceptance scenarios, and joint contracts in `task_plan.md`. A requirement that does not split stays one module.
+6. Route ambiguities using [references/clarification.md](references/clarification.md); reserve `[NEEDS CLARIFICATION: ...]` for unanswered user decisions. Clarifying is not a gate.
 7. Stop with a recorded reason when the repository already satisfies the requirement: write the evidence into `task_plan.md` and report it. A stop with evidence is a valid result.
 
-Done when every user operation maps to a module, every module has acceptance scenarios, and decision inputs have sources and types. Separate verified facts from assumptions and unresolved questions in `findings.md`.
+Done when every user operation maps to a module, every module has acceptance scenarios, and decision inputs have sources and types with verified facts separated from assumptions and unknowns in `findings.md`.
 
 ## Step 2: Verify Reuse, Decide Each Module
 
-Take modules in dependency order. When state or consistency choices depend on each other, compare the affected modules together before committing to an approach. Later modules receive earlier conclusions with their evidence and status (proposed or approved), not as new requirements. For each module or jointly designed group:
+Take modules in dependency order. When state or consistency choices constrain each other, jointly design the affected modules before fixing either. Pass earlier conclusions to later modules with their evidence and status (proposed or approved), not as new requirements. For each module or coupled group:
 
-1. Dispatch the module's lenses; see [references/dispatch.md](references/dispatch.md).
-2. Fill the module's reuse comparison in `findings.md`: each need marked reuse, extend, or new, with the existing code path as evidence.
-3. For stateful work, describe lifetime, loss/recovery behavior, required atomic operations, uncertain-result handling, and audit retention before choosing storage. Map these needs to applicable repository primitives (such as cache with TTL, locks, counters, queues), citing the class and an existing caller. See the state section in the decision-evidence reference.
-4. Re-check historical choices against requirements and evidence. Prior approval records a decision, not proof that alternatives fail. Carry a proposed departure to Gate 1; a current explicit constraint remains binding unless changed by the user.
-5. For a general technical problem, research concrete engineering practice before settling the approach; use the research and handoff criteria in the dispatch reference. External queries omit private identifiers while retaining decision-relevant technical constraints. Record reference implementations or firsthand accounts, mechanisms and flows, applicability limits, and supporting capability/safety evidence in `findings.md`; generic norms alone do not answer an engineering choice.
-6. A real design choice gets architect advice, consolidated into one recommendation plus at most one useful alternative. Evaluate the simplest candidate as sufficient, insufficient, or unknown. Adopt it when sufficient; explain a concrete failure and the added remedy when insufficient; keep an unknown provisional rather than using it to justify complexity. Preserve the research question, supporting sources, and child-report evidence in `findings.md`.
+1. Dispatch the module's lenses per [references/dispatch.md](references/dispatch.md): explorer for reuse, researcher for general technical problems (preserving queries, sources, and handoff evidence in `findings.md`), and architects for real design choices.
+2. Fill the module's reuse comparison in `findings.md` (`reuse`, `extend`, or `new`, citing existing code paths or applicable repository primitives with an existing caller).
+3. Apply [references/decision-evidence.md](references/decision-evidence.md): establish applicable state/failure requirements before choosing storage, re-check historical choices against current requirements, and evaluate candidates starting from the simplest plausible option.
+4. Route technical gaps using [references/clarification.md](references/clarification.md) before declaring the affected module's Step 2 complete.
 
-Act on technical gaps using the clarification reference before declaring the affected module's Step 2 complete. Done when each module has an evidence-backed approach or a genuine business decision, applicable state requirements and shared choices have been examined, and added complexity closes a demonstrated gap. Essential unresolved technical checks keep the affected choices provisional and Step 2 incomplete; a discussion draft can still be written. A sufficient simple candidate needs no rejection rationale or artificial alternative.
+Done when each module has an evidence-backed approach or genuine user decision, applicable state requirements and shared choices have been examined, and added complexity closes a demonstrated gap. Essential unresolved technical checks keep affected choices provisional and Step 2 incomplete (a discussion draft can still be written). A sufficient simple candidate needs no rejection rationale or artificial alternative.
 
 ## Step 3: Write the Plan for Human Review
 
-In section 4 of the human review draft, open each module with the template’s **业务功能** paragraph, then **设计方案**. Write for someone who knows the business: explain the mechanism in the user's situation before naming the technical practice, so the reviewer can look it up and judge whether it fits. Follow the template's language guidance throughout the draft.
-
-Write `architecture.md` (structured, per module, for agents) and `design-review.md` (Chinese, for the reviewer) from the templates. The reviewer must understand the flow before deciding, so `design-review.md` keeps this order: overview, user flow and expected behavior (Mermaid when the flow is complex), necessary technical background, per-module plan, decision list with recommendation and rationale, not-doing list, appendix for field-level detail. Body target is about 3000 characters, adjustable to the task; cut before expanding. `architecture.md` keeps the recommended approach per module, marked proposed until approved; alternatives appear in the decision list. For each new component, store, or abstraction, explain its purpose and whether it is part of the simplest sufficient design or closes a demonstrated gap. Record joint decisions once and reference them from affected modules.
-
-Before Gate 1, apply the evidence check in [references/decision-evidence.md](references/decision-evidence.md) and the template's self-check. Return unsupported or circular recommendations to the affected Step 2 choices. Ready for approval when those checks pass, every `[NEEDS CLARIFICATION]` is resolved or presented as a genuine user decision, and technical facts essential to the approach are verified. Otherwise label the document a discussion draft, show the blocking check IDs and next actions, and keep the plan unready for implementation. Non-blocking implementation/environment checks may remain scheduled for their relevant steps.
-
-Before delivering even a discussion draft, check each design claim that relies on external practice against `findings.md` or the supplied material. Link the supporting source beside the claim and identify supplied summaries as such. If support is missing, recast the claim as a project proposal or an open check.
+1. Write `architecture.md` (agent implementation blueprint) and `design-review.md` (Chinese human review draft, body target ~3000 characters; cut before expanding) from the templates:
+   - Keep each file to its role: `architecture.md` records the recommended approach per module (proposed until approved), file map, shared interfaces, and verification commands; `design-review.md` presents the overview, user flow (Mermaid when complex), necessary technical background, per-module plan, Gate 1 decision list, not-doing list with complexity justification, and field-level appendix. Record joint decisions once and reference them from affected modules.
+   - In section 4 of `design-review.md`, open each module with **业务功能**, then **设计方案**. Write for a reviewer who knows the business: explain the mechanism in the user's situation before naming the technical practice, and follow the template's language guidance.
+2. Run three pre-delivery checks before delivering even a discussion draft:
+   - **Evidence check**: apply [references/decision-evidence.md](references/decision-evidence.md) and return unsupported or circular recommendations to the affected Step 2 choices.
+   - **Citation check**: verify every external-practice claim against `findings.md` or supplied material; link the supporting source beside the claim, label supplied summaries as such, and recast unsupported claims as project proposals or open checks.
+   - **Reviewability check**: run the self-check at the end of the `design-review.md` template.
+3. Determine readiness: ready for Gate 1 when checks pass, every `[NEEDS CLARIFICATION]` is resolved or in the decision list, and essential technical facts are verified. Otherwise label `design-review.md` a discussion draft, list blocking check IDs and next actions, and keep the plan unready for implementation. Non-blocking implementation or environment checks stay scheduled for their later steps.
 
 ### Gate 1: Plan Approval
 
-Present `design-review.md`, including the module split. The decision list includes every new table, migration, dependency, or store; proposed changes to historical choices or current constraints; and joint choices that materially affect other modules. Use the recommendation-first format in [references/clarification.md](references/clarification.md); include an alternative only for a real trade-off. Record the decisions in `architecture.md` and `task_plan.md`, and synchronize `design-review.md`. Approval of a direction leaves unresolved technical checks open and does not make Gate 1 complete. Edit production code only after readiness and explicit plan approval; high-risk work cannot bypass this gate. Adjustments return to Step 2 for all affected modules, including dependents whose assumptions changed.
+Present `design-review.md`, including the module split. The decision list covers every new table, migration, dependency, or store; proposed changes to historical choices or current constraints; and joint choices that materially affect other modules. Format items using [references/clarification.md](references/clarification.md) (recommendation-first; add an alternative only for a real trade-off). Record approved decisions in `task_plan.md` and `architecture.md`, and synchronize `design-review.md`. Direction approval leaves unresolved technical checks open and does not complete Gate 1. Edit production code only after readiness and explicit plan approval; high-risk work cannot bypass this gate. Adjustments return to Step 2 for all affected modules, including dependents whose assumptions changed.
 
 ## Step 4: Implement Module by Module
 
