@@ -1,6 +1,6 @@
 ---
 name: feature-dev-code-explorer
-description: Read-only codebase exploration role for feature-dev-codex. Use when a child agent must map, for an assigned lens or module, the existing implementations to reuse, the execution flow, the conventions, and the tests.
+description: Internal read-only codebase exploration role invoked by feature-dev-codex orchestrator (not for standalone use). Maps reusable implementations, execution flow, conventions, and tests for an assigned lens or module.
 ---
 
 # Feature Dev Code Explorer

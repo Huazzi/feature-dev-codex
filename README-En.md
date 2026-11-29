@@ -20,10 +20,10 @@ For medium-complexity or high-risk tasks, the plugin explores the current state 
 ## Included Skills
 
 - `feature-dev-codex`: the orchestrator and the only role permitted to modify production code, tests, and planning files.
-- `feature-dev-code-explorer`: a read-only codebase-exploration role that finds reusable implementations and project conventions.
-- `feature-dev-code-researcher`: a read-only engineering-practice research role that finds existing implementations and firsthand accounts, explains mechanisms and flows, and verifies applicability.
-- `feature-dev-code-architect`: a read-only architecture role that advises on a single module.
-- `feature-dev-code-reviewer`: a read-only post-implementation review role that checks defects, conformance to project conventions, and unneeded complexity.
+- `feature-dev-code-explorer`: internal read-only codebase-exploration role (invoked by the orchestrator) that finds reusable implementations and project conventions.
+- `feature-dev-code-researcher`: internal read-only engineering-practice research role (invoked by the orchestrator) that finds existing implementations and firsthand accounts, explains mechanisms and flows, and verifies applicability.
+- `feature-dev-code-architect`: internal read-only architecture role (invoked by the orchestrator) that advises on a single module or coupled module group.
+- `feature-dev-code-reviewer`: internal read-only post-implementation review role (invoked by the orchestrator) that checks defects, conformance to project conventions, and unneeded complexity.
 
 ## Recommended Review Dependency
 
@@ -52,7 +52,7 @@ For medium-complexity and high-risk work, `feature-dev-codex` follows a **five-s
 4. **Implement module by module under team conventions**: before each module, declare the applicable rules, the reference implementation, and the files expected to change; place new code where the reference implementation lives; verify each module before the next and record `verified / partial / failed`. When the plan conflicts with the code, return only to the affected module.
 5. **Verify and review**: verify success, boundary, and failure scenarios per module, run the cross-module main flow, and check existing callers and tests; then an independent `feature-dev-code-reviewer` pass. **Gate 2 decides the review disposition.**
 
-Child agents are read-only and return structured reports. Only the orchestrator edits source code and planning files, preventing concurrent write conflicts. The number of child agents scales with a module's uncertainty; high-risk work uses three lenses.
+Child agents are read-only and return structured reports. Only the orchestrator edits source code and planning files, preventing concurrent write conflicts. The number of child agents scales with a module's uncertainty (high-risk work uses three lenses), and Step 2 short-circuits redundant explorer or architect dispatches when Step 1 already verified local callers/reuse or when a module has no genuine design trade-off.
 
 Public-practice research prioritizes concrete open-source implementations, product implementation guides, and firsthand engineering accounts, explaining mechanisms, flows, and applicability before checking platform/protocol capabilities and safety requirements. Norms or API names alone do not answer an engineering choice. When no direct example is found, record the search scope, distinguish documented capabilities from inferred combinations, and retain actionable checks.
 
@@ -62,7 +62,7 @@ This plugin does not silently advance critical decisions:
 
 - **Gate 1 (plan approval)**: medium-complexity and high-risk work must present `design-review.md` and receive explicit approval before production-code changes begin. Decisions include new tables, migrations, dependencies or stores, proposed changes to historical choices or current constraints, and material joint choices. Revisit all affected modules when adjusting the plan, and synchronize both plan documents and the task plan.
 - Review items start with a recommendation, evidence, and costs; alternatives appear only for real trade-offs. Track technical checks in `task_plan.md` with next actions, required input, completion conditions, and affected modules; keep evidence in `findings.md`. Essential unresolved facts keep the plan a discussion draft even if its direction is approved. Implementation and environment checks that do not change the approach remain due at their relevant later steps.
-- **Gate 2 (review disposition)**: post-implementation review findings must first be presented to the user; the user must approve their disposition before review-driven fixes are made or the task is declared complete.
+- **Gate 2 (review disposition)**: post-implementation review findings must first be presented to the user; the user must approve their disposition before review-driven fixes are made or the task is declared complete. When Gate 2 fixes materially alter public interfaces, shared contracts, concurrency/state logic, or security-sensitive paths, a focused incremental re-review runs on the fix diff before completion.
 - Gate 1 cannot be skipped for high-risk work, even when the user asks to “just do it.”
 - Business clarifications and technical evidence requests are not gates; they can arise throughout planning without waiting for Gate 1.
 
@@ -70,19 +70,19 @@ High-risk work includes authentication, authorization, secrets, PII, payments, i
 
 ## Persistent Planning
 
-Each feature uses its own project-local planning directory:
+Each feature uses its own project-local planning directory, with **one clear owner per file and lazy creation by step** (avoiding duplicate tables and empty templates on early stops):
 
 ```text
 .planning/<feature-slug>/
-  task_plan.md
-  findings.md
-  architecture.md
-  design-review.md
-  review.md
-  progress.md
+  task_plan.md       # Step 1: task state, module split, acceptance scenarios, technical checks, gate status
+  findings.md        # Step 1: verified facts, classified inputs, reuse/candidate/research evidence, pre-Gate-1 check
+  design-review.md   # Step 3: Chinese plan for human review, Gate 1 decision list, complexity justification
+  architecture.md    # Step 3: agent implementation blueprint (approved approach, file map, interfaces, test commands)
+  progress.md        # Step 4: implementation declarations, acceptance scenario results, deviations
+  review.md          # Step 5: independent reviewer reports, findings, Gate 2 disposition
 ```
 
-These files retain module splits, exploration facts and reuse evidence, the final plan and its approval, review conclusions, and implementation history, preventing important decisions from being lost after context compaction or across tasks. `design-review.md` is the Chinese plan written for human review; the other files are for agents.
+When resuming after context compaction or in a new session, the orchestrator recovers state in a fixed order (`task_plan.md` → `progress.md` in Steps 4–5 → active module sections in `architecture.md` / `findings.md`) so key decisions are never lost.
 
 When the repository has no written rules, the plugin also creates a project-level `.planning/conventions.md` (a conventions card) recording package structure, layering, naming, exception and response models, HTTP calls, and test style, each with a sample file path, for reuse by later features.
 
@@ -100,6 +100,8 @@ plugins/
     skills/
     templates/
 docs/                              # Redesign notes and acceptance cases
+scripts/
+  check-plugin.py                  # Static consistency check script
 README.md
 README-En.md
 ATTRIBUTION.md
@@ -216,7 +218,11 @@ Run the following steps from the plugin root that contains `.codex-plugin/plugin
 
 #### 1. Modify and Validate the Plugin
 
-After changing a Skill, template, or `plugin.json`, validate the plugin first:
+After changing a Skill, template, or `plugin.json`, run the repository consistency check first, then run Codex's plugin validator:
+
+```bash
+python3 scripts/check-plugin.py
+```
 
 ```powershell
 $pluginRoot = (Get-Location).Path

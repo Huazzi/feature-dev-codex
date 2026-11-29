@@ -4,13 +4,13 @@ How many child agents to create, which lenses they take, and what to put in each
 
 ## Scaling
 
-Lens count follows uncertainty, never a fixed quota.
+Lens count follows uncertainty, never a fixed quota. Short-circuit redundant dispatches when verified evidence already covers the module.
 
 | Situation | Agents |
 | --- | --- |
 | Step 1, whole requirement | Medium: 2 explorers. High risk: 3 explorers. |
-| Step 2, module that only reuses existing code | 1 explorer. |
-| Step 2, module with a real design choice | 1 explorer, plus 1 researcher for a general technical problem, plus 2 architects. High risk: 3 architects. |
+| Step 2, module that only reuses or lightly extends existing code | 0–1 explorer (skip if Step 1 already verified the callers and reusable code), 0 architects. |
+| Step 2, module with a real design choice | 0–1 explorer (skip if Step 1 already verified local code and primitives), plus 1 researcher for a general technical problem, plus 2 architects (high risk: 3 architects). |
 | Step 5, review | Medium: 2 reviewers. High risk: 3 reviewers. |
 
 ## Step 1: Explorer Lenses (whole requirement)
@@ -39,7 +39,7 @@ For each key user action in the assigned scope, ask explorers to trace a current
 - Maintainable: readability, extension points, fit with the existing layering.
 - Risk and compatibility (high risk only): security, migration, rollback, concurrency.
 
-Use the `feature-dev-code-architect` role. Collect explorer/researcher evidence before dispatching architects. Advice covers the assigned scope and shared choices; unrelated whole-feature redesign is out of scope.
+Use the `feature-dev-code-architect` role and include the path to `references/decision-evidence.md` in the prompt envelope. Collect explorer/researcher evidence before dispatching architects. Skip architect dispatch when a module clearly reuses or lightly extends existing code with no genuine design trade-off. Advice covers the assigned scope and shared choices; unrelated whole-feature redesign is out of scope.
 
 When asking for architecture advice on a material choice, ask for the concrete request, failure, or retry most likely to invalidate the recommendation. Before accepting the advice, follow that scenario from the user's action to the observable result. At each step that the choice depends on, identify what the public example demonstrates, what an existing repository caller actually does, or which contract is still assumed.
 

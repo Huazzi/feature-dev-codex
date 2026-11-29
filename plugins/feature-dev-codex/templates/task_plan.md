@@ -28,7 +28,7 @@ Record each accepted answer as `Q -> A` with the date. Unanswered user decisions
 
 ## Technical Checks
 
-Execute checks available within the authorized scope; request specific missing input when external evidence is needed. Essential unresolved facts keep affected choices provisional. Checks that do not change the approach can be due at a later implementation or verification step. Close on evidence, not approval; if the assumption fails, reopen affected choices and dependents.
+Single source of truth for check actions and status (evidence lives in `findings.md`; follow `references/clarification.md`).
 
 | ID | Missing evidence | Next action and executor / input provider | Completion condition and due step | Affected modules / choices; consequence if false | Status / result link in findings.md |
 | --- | --- | --- | --- | --- | --- |

@@ -1,6 +1,6 @@
 ---
 name: feature-dev-code-researcher
-description: Read-only engineering-practice research role for feature-dev-codex. Use when a child agent must discover concrete solutions in open-source projects, product guides, or firsthand engineering accounts, explain how they work, and check their fit against project constraints.
+description: Internal read-only engineering-practice research role invoked by feature-dev-codex orchestrator (not for standalone use). Discovers concrete solutions in open-source projects, product guides, or firsthand accounts and checks fit against project constraints.
 ---
 
 # Feature Dev Code Researcher

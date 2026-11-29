@@ -10,7 +10,7 @@
 
 ## Decision Inputs
 
-Classify business requirements, current explicit technical constraints, historical choices, and verified repository facts. Record assumptions and unknowns separately; past approval alone does not prove technical necessity.
+Classify per `references/decision-evidence.md` (business requirement, current explicit technical constraint, historical choice, verified repository fact); keep assumptions and unknowns separate.
 
 | ID | Input and type | Source (file:line, wording) | Evidence / current applicability | Decision or question |
 | --- | --- | --- | --- | --- |
