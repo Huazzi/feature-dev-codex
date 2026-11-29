@@ -4,7 +4,7 @@ description: Use this skill for medium or large feature work that benefits from 
 metadata:
   source: https://github.com/anthropics/claude-code/tree/main/plugins/feature-dev
   adapted-for: Codex
-  workflow-version: 3.6
+  workflow-version: 0.4.0
 ---
 
 # Feature Dev Codex Orchestrator
@@ -32,18 +32,24 @@ When unsure, classify as high risk.
 
 ## Planning Files
 
-Keep `.planning/<feature-slug>/` created from the plugin `templates/` in Step 1, with one clear owner per concern (avoid duplicating tables across files):
+Keep `.planning/<feature-slug>/` with one clear owner per concern (avoid duplicating tables across files). Create each file on demand from `../../templates/` (relative to this skill) when its step begins, so early stops leave no empty templates:
 
-- `task_plan.md`: task status, user operations, module split, acceptance scenarios, technical checks, and gate status.
-- `findings.md`: verified facts, classified inputs, reuse/candidate/research evidence, and pre-Gate-1 evidence check results.
-- `design-review.md`: Chinese human review draft, Gate 1 decision list, and complexity justification.
-- `architecture.md`: agent implementation blueprint (recommended/approved approach per module, file map, shared interfaces, and verification commands).
-- `progress.md`: implementation declarations, scenario results, and plan deviations.
-- `review.md`: independent reviewer reports, findings, and Gate 2 disposition.
+- **Step 1**: `task_plan.md` (task status, user operations, module split, acceptance scenarios, technical checks, gate status) and `findings.md` (verified facts, classified inputs, reuse/candidate/research evidence, pre-Gate-1 evidence check results). Create project-level `.planning/conventions.md` only when the repository has no written rules.
+- **Step 3**: `design-review.md` (Chinese human review draft, Gate 1 decision list, complexity justification) and `architecture.md` (agent implementation blueprint: recommended/approved approach per module, file map, shared interfaces, verification commands).
+- **Step 4**: `progress.md` (implementation declarations, scenario results, plan deviations).
+- **Step 5**: `review.md` (independent reviewer reports, findings, Gate 2 disposition).
 
-A project-level `.planning/conventions.md` exists only when the repository has no written rules. Update the relevant files after every step and gate. Planning-with-files conventions apply when that skill is available; this plugin works without it.
+Update the relevant files after every step and gate. Planning-with-files conventions apply when that skill is available; this plugin works without it.
 
 Language: `design-review.md` is written in Chinese for the human reviewer. Other planning files follow the user's language.
+
+### Resume Protocol
+
+When resuming after context compaction or in a new session, recover state in this order before taking action:
+
+1. Read `task_plan.md` for current step, module statuses, open technical checks, and gate status.
+2. If in Step 4 or Step 5, read `progress.md` for completed scenarios, declarations, and deviations.
+3. Read only the active module's sections in `architecture.md` and `findings.md` (and `review.md` if in Gate 2).
 
 ## Step 1: Explore and Split
 
@@ -113,7 +119,7 @@ Present findings with confidence, severity, and a proposed disposition. Make rev
 
 ## Completion
 
-After Gate 2, apply approved changes and rerun the required checks affected by them, including cross-module and regression checks where applicable. Update verification states as described in Step 5.
+After Gate 2, apply approved changes and rerun the required checks affected by them, including cross-module and regression checks where applicable. Update verification states as described in Step 5. When Gate 2 fixes materially alter public interfaces, shared contracts, concurrency/state logic, or security-sensitive paths, run a focused incremental re-review on the fix diff before declaring completion.
 
 Mark `task_plan.md` complete only when Gate 2 is approved, its agreed actions are finished, every module is `verified`, and all required checks pass on the final implementation. Approval or acceptance of residual risks does not turn failed or unavailable required checks into passes. Otherwise keep the task incomplete, continue the approved repairs, or report the verification blocker and remaining work.
 

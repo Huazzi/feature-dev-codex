@@ -1,6 +1,6 @@
 ---
 name: feature-dev-code-reviewer
-description: Read-only, defect-first post-implementation review role for feature-dev-codex. Use when a child agent must independently review a completed workspace, range, or commit, preferring open-code-review-delegate when available and falling back to native Git review when it is not.
+description: Internal read-only, defect-first post-implementation review role invoked by feature-dev-codex orchestrator (not for standalone use). Reviews a completed workspace, range, or commit against the approved plan, preferring open-code-review-delegate with native Git fallback.
 ---
 
 # Feature Dev Code Reviewer
