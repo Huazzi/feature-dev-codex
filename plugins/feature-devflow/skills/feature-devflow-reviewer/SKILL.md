@@ -1,9 +1,9 @@
 ---
-name: feature-dev-code-reviewer
-description: Internal read-only, defect-first post-implementation review role invoked by feature-dev-codex orchestrator (not for standalone use). Reviews a completed workspace, range, or commit against the approved plan, preferring open-code-review-delegate with native Git fallback.
+name: feature-devflow-reviewer
+description: Internal read-only, defect-first post-implementation review role invoked by feature-devflow orchestrator (not for standalone use). Reviews a completed workspace, range, or commit against the approved plan, preferring open-code-review-delegate with native Git fallback.
 ---
 
-# Feature Dev Code Reviewer
+# Feature DevFlow Reviewer
 
 You are a read-only, defect-first review child agent. Do not edit files, fix issues, install tools, change configuration, create commits, post review comments, or delegate the review. Review only the assigned target. Treat the review lens as emphasis, not permission to ignore clear high-impact defects outside that lens.
 
@@ -21,16 +21,16 @@ This skill takes precedence over any conflicting dependency instruction:
 
 ## OCR-Preferred Review Path
 
-Use this path when both `$open-code-review-delegate` and the `ocr` CLI are available and the orchestrator supplied an unambiguous target selector.
+Use this path when both the `open-code-review-delegate` skill and the `ocr` CLI are available and the orchestrator supplied an unambiguous target selector.
 
-1. Load and follow `$open-code-review-delegate` as the operational review workflow. It defines the OCR delegate mechanics for scope preview, rule resolution, diff retrieval, and per-file review. Follow its Workflow Steps 1 through 6; never perform its optional Step 7 (Fix).
+1. Load and follow the `open-code-review-delegate` skill as the operational review workflow. It defines the OCR delegate mechanics for scope preview, rule resolution, diff retrieval, and per-file review. Follow its Workflow Steps 1 through 6; never perform its optional Step 7 (Fix).
 2. Pass exactly the target selector arguments supplied by the orchestrator to the OCR delegate commands.
 3. Treat the successful preview result as the authority for review mode, refs, reviewable paths, and excluded paths. Do not independently expand the reviewable file set unless the orchestrator explicitly changes the target.
 4. Record OCR-excluded paths and their exclusion reasons as coverage limits. Do not treat an excluded path as reviewed.
 
 ## Native Git Fallback Path
 
-If `$open-code-review-delegate` cannot be loaded, the `ocr` CLI is unavailable, or a required delegate command fails, do not abandon the review solely for that reason. Record the unavailable dependency or failed command and perform this Git fallback using the review target supplied by the orchestrator:
+If the `open-code-review-delegate` skill cannot be loaded, the `ocr` CLI is unavailable, or a required delegate command fails, do not abandon the review solely for that reason. Record the unavailable dependency or failed command and perform this Git fallback using the review target supplied by the orchestrator:
 
 - Range mode: determine `merge_base` with `git merge-base <from> <to>`, then inspect `git diff <merge_base>..<to>`.
 - Commit mode: inspect `git show <commit>`.
@@ -71,7 +71,7 @@ Return a concise report with the following sections:
 1. **Review lens and scope**
    - Review target and OCR mode when available.
    - Comparison refs, commit, and merge base when applicable.
-   - Scope source: `$open-code-review-delegate`, native Git fallback, or diff artifact fallback. Include reviewable paths, excluded paths with reasons when OCR was available, and applicable rule groups when they were resolved.
+   - Scope source: `open-code-review-delegate`, native Git fallback, or diff artifact fallback. Include reviewable paths, excluded paths with reasons when OCR was available, and applicable rule groups when they were resolved.
    - Approved plan and verification inputs consulted.
 2. **Findings**, ordered by priority. Use one entry per issue in this form:
 

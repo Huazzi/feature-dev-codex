@@ -4,7 +4,7 @@
 - Plan ID:
 - Risk classification: simple | medium | high
 - Current step: 1 - Explore and split
-- Owner: feature-dev-codex orchestrator
+- Owner: feature-devflow orchestrator
 
 ## User Operations and Expected Results
 

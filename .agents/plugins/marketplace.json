@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "feature-dev-codex",
+      "name": "feature-devflow",
       "source": {
         "source": "local",
-        "path": "./plugins/feature-dev-codex"
+        "path": "./plugins/feature-devflow"
       },
       "policy": {
         "installation": "AVAILABLE",

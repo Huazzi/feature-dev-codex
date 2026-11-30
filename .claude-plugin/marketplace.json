@@ -1,0 +1,14 @@
+{
+  "name": "huazzi-plugins",
+  "owner": {
+    "name": "Huazzi"
+  },
+  "plugins": [
+    {
+      "name": "feature-devflow",
+      "source": "./plugins/feature-devflow",
+      "description": "Module-by-module, reuse-first feature development workflow for AI coding agents (Codex, Claude Code, Antigravity) with human-reviewable plans and two approval gates.",
+      "version": "1.0.0"
+    }
+  ]
+}
