@@ -12,7 +12,7 @@ One block per module, written before coding it.
 
 - Applicable repository rules (or `conventions.md`):
 - Reference implementation:
-- Packages and files expected to change:
+- Modules / directories and files expected to change:
 
 ## Implementation Milestones
 

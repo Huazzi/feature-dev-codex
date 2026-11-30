@@ -50,12 +50,12 @@ Update relevant files after every step and gate. Compatible with `planning-with-
 
 ### Resume Protocol
 
-After context compaction or in a new session, read in this order before acting:
+After context compaction or in a new session, read `task_plan.md` first (current step, module statuses, open technical checks, gate status), then load only what the active step needs:
 
-1. `task_plan.md`: current step, module statuses, open technical checks, gate status.
-2. In Step 3 or Gate 1 pending: sections 1 and 5 of `design-review.md`.
-3. In Step 4 or 5: `progress.md`.
-4. Only the active module's sections in `architecture.md` and `findings.md`, plus `review.md` in Gate 2.
+- **Step 2**: `Decision Inputs`, `Design Couplings`, `Technical Check Evidence`, upstream modules' `Recommended Approach`, and the active module's section in `findings.md`.
+- **Step 3 or Gate 1 pending**: sections 1 and 5 of `design-review.md`, `architecture.md`, and `findings.md` only for modules being revised or whose technical checks are closing.
+- **Step 4**: `progress.md`, the active module's section in `architecture.md`, and the applicable repository rules or `.planning/conventions.md`.
+- **Step 5 or Gate 2**: `progress.md`, `review.md` (when present), and affected module sections in `architecture.md`.
 
 ## Readiness and Verification States
 
@@ -110,7 +110,7 @@ Present `design-review.md`, including the module split. Its decision list (forma
 Take modules in dependency order. For each module:
 
 1. Write an implementation declaration in `progress.md` (applicable rules/`conventions.md`, reference implementation, expected files matching `architecture.md`).
-2. Implement under the fitting existing responsibility, package/layer, tooling, exception handling, and response models of the reference implementation.
+2. Implement under the fitting existing responsibility, directory/module and layer, client/shared tooling, error handling, and data or response schemas of the reference implementation.
 3. Run the module's acceptance scenarios and update its verification state before starting the next module.
 
 Log file-map changes under Deviations in `progress.md`. On plan-vs-code conflict, state the impact, return to Step 2 for that module, and re-run Gate 1 when material. Done when every module is `verified` and changed files match declarations or are logged.
@@ -118,7 +118,7 @@ Log file-map changes under Deviations in `progress.md`. On plan-vs-code conflict
 ## Step 5: Verify and Review
 
 1. Run module success, boundary, and failure scenarios, then the cross-module main flow.
-2. Compile all test sources so no broken references to replaced code remain, then run related tests.
+2. Build or type-check all test sources (when the stack supports it) so no broken references to replaced code remain, then run related tests.
 3. Dispatch reviewers ([references/dispatch.md](references/dispatch.md)); consolidate scope source, reviewed paths, exclusions, fallback limits, and verification gaps in `review.md`.
 
 Update states per [Module verification](#readiness-and-verification-states). Done when all required module, cross-module, and regression checks pass with evidence in `progress.md` and `review.md` holds reviewer reports. Failed or partial results may still enter Gate 2 for repair decisions.

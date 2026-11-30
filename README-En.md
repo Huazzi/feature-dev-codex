@@ -87,9 +87,9 @@ Each feature uses its own project-local planning directory, with **one clear own
   review.md          # Step 5: independent reviewer reports, findings, Gate 2 disposition
 ```
 
-When resuming after context compaction or in a new session, the orchestrator recovers state in a fixed order (`task_plan.md` → sections 1 and 5 of `design-review.md` in Step 3 / Gate 1 → `progress.md` in Steps 4–5 → active module sections in `architecture.md` / `findings.md`) so key decisions are never lost.
+When resuming after context compaction or in a new session, the orchestrator reads `task_plan.md` first, then loads only what the active step needs (`findings.md` inputs/couplings/relevant modules in Step 2; sections 1 and 5 of `design-review.md` plus `architecture.md` in Step 3 / Gate 1; `progress.md`, `review.md`, and active module sections of `architecture.md` in Steps 4–5) so key decisions are never lost.
 
-When the repository has no written rules, the plugin also creates a project-level `.planning/conventions.md` (a conventions card) recording package structure, layering, naming, exception and response models, HTTP calls, and test style, each with a sample file path, for reuse by later features.
+When the repository has no written rules, the plugin also creates a project-level `.planning/conventions.md` (a conventions card) recording directory/module layout, layering, naming, error handling, data/response schemas, external calls, and test style, each with a sample file path, for reuse by later features.
 
 The plugin is compatible with the `.planning/` file protocol used by `planning-with-files` and `planning-with-files-zh`. It maintains the same files even when neither Skill is installed.
 
