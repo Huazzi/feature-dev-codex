@@ -1,6 +1,6 @@
 {
   "name": "feature-devflow",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Module-by-module, reuse-first feature development workflow for AI coding agents (Codex, Claude Code, Antigravity) with human-reviewable plans and two approval gates.",
   "author": {
     "name": "Huazzi"
@@ -13,5 +13,11 @@
     "architecture",
     "code-review",
     "planning"
+  ],
+  "agents": [
+    "./claude-agents/feature-devflow-explorer.md",
+    "./claude-agents/feature-devflow-researcher.md",
+    "./claude-agents/feature-devflow-architect.md",
+    "./claude-agents/feature-devflow-reviewer.md"
   ]
 }

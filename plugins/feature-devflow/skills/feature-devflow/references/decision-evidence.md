@@ -46,6 +46,6 @@ The orchestrator checks the reasoning, not just whether fields are filled:
 | Does a repairable local defect exclude an entire mechanism without comparing repair cost? | Evaluate the repair/adapter option under the same criteria. |
 | Do the candidates actually vary the choice being decided? | Include the relevant simple candidate; avoid two variants that silently fix the disputed choice. |
 | Does each optional alternative address the same decision with a real trade-off under the same constraints? | Split independent decisions; move rejected candidates out of selectable options. A single supported recommendation is enough. |
-| Are facts essential to the approach verified, with actionable checks for remaining gaps? | Execute available checks or request specific evidence. Keep a discussion draft while essential checks are unresolved; schedule non-blocking checks for the relevant later step. |
+| Are facts essential to the approach verified, with actionable checks for remaining gaps? | Execute available checks or request specific evidence; readiness follows "Readiness and Verification States" in `SKILL.md`. |
 
 Record the outcome and unresolved gaps in `findings.md`. Unsupported recommendations return to Step 2; a genuine business trade-off goes to the user. This is an agent quality check, not an additional approval gate.

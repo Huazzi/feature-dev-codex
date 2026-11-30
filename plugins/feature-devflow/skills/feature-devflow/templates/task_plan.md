@@ -35,10 +35,10 @@ Single source of truth for check actions and status (evidence lives in `findings
 
 ## Modules
 
-Acceptance scenarios use Given / When / Then. Verification is `pending`, `verified`, `partial`, or `failed`; only `verified` counts as done.
+Acceptance scenarios use Given / When / Then. Risk is `high-risk` or `standard` (sets Step 2 lens counts). Verification states follow "Readiness and Verification States" in the feature-devflow skill.
 
-| Module | Responsibility | Depends on / joint decision IDs | Acceptance scenarios | Independent verification | Contracts to confirm | Step 2 | Step 4 | Verification |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Module | Responsibility | Risk | Depends on / joint decision IDs | Acceptance scenarios | Independent verification | Contracts to confirm | Step 2 | Step 4 | Verification |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 ## Approval Gates
 
@@ -47,7 +47,7 @@ Acceptance scenarios use Given / When / Then. Verification is `pending`, `verifi
 | 1 | Plan approval (module split and plan) | pending | pending |
 | 2 | Review disposition | pending | pending |
 
-Direction approval is recorded separately from technical readiness. Keep Gate 1 pending while essential checks remain unresolved; a discussion draft is not an implementation-ready plan.
+Record direction approval separately; Gate 1 stays pending until implementation readiness (see the feature-devflow skill).
 
 ## Steps
 

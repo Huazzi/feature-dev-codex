@@ -17,13 +17,18 @@
 
 对于中等复杂度或高风险任务，插件会先探索现状并拆分模块，逐个模块核实可复用的现有实现和公开实践，再生成一份中文评审稿等待你批准；批准后才开始分模块实现，实现后还会独立审查变更。
 
-## 提供的 Skill
+## 提供的 Skill 与子角色
 
-- `feature-devflow`：编排器，也是唯一允许修改生产代码、测试和计划文件的角色。
-- `feature-devflow-explorer`：内部只读代码库探索角色（由编排器派发），负责找可复用的现有实现和项目约定。
-- `feature-devflow-researcher`：内部只读工程实践调研角色（由编排器派发），寻找已有实现和一手经验，解释机制与流程，并核对适用条件。
-- `feature-devflow-architect`：内部只读架构设计角色（由编排器派发），针对单个模块或关联模块组给出简明建议。
-- `feature-devflow-reviewer`：内部只读实现后审查角色（由编排器派发），同时检查缺陷、是否符合项目约定、是否引入不必要的复杂度。
+插件仅注册 **1 个对外 Skill**（避免内部角色污染宿主的 Skill 列表），其目录完全自包含（自带 `references/`、`roles/` 与 `templates/`）：
+
+- **`feature-devflow`（Skill）**：编排器，也是唯一允许修改生产代码、测试和计划文件的角色。
+
+内部提供 **4 个只读子角色**（单一真相源位于 `skills/feature-devflow/roles/`；在 Claude Code 上通过 `claude-agents/` 注册为带工具白名单的原生子 Agent，在 Antigravity 上优先通过禁用写工具的只读子 Agent 执行，在 Codex 及其他宿主上由编排器传入绝对路径并遵循只读约束）：
+
+- `explorer`（`feature-devflow-explorer`）：代码库探索，定位可复用的现有实现、基础设施原语与项目约定。
+- `researcher`（`feature-devflow-researcher`）：工程实践调研，寻找已有开源实现与一手经验，解释机制、流程与适用边界。
+- `architect`（`feature-devflow-architect`）：架构设计，针对单个模块或关联模块组给出简明方案与证据。
+- `reviewer`（`feature-devflow-reviewer`）：实现后审查，检查缺陷、是否符合项目约定以及是否引入不必要的复杂度。
 
 ## 推荐审查依赖
 
@@ -49,10 +54,10 @@
 1. **探索现状，拆分需求**：写清用户操作、预期结果和约束；查看入口、调用链和相似实现；先找成文规则，没有才生成项目约定卡。区分业务要求、本轮明确技术约束、历史选型和已核实的仓库事实；历史批准不直接证明技术必要性，本轮约束须遵守。模块记录职责、依赖和验收场景，重要歧义按澄清协议处理。
 2. **逐模块核实复用方案**：先看现有实现和基础设施，再查公开实践。涉及状态时先明确生命周期、丢失/重试行为、原子操作与审计要求，再比较存储。最简候选满足就采用，不满足才说明具体缺口和增加复杂度的补救；未知不能当作否定证据。共享状态联合比较，有真实取舍才开多视角 architect。调研问题、来源及子 Agent 证据保留在 `findings.md`。
 3. **撰写方便评审的方案**：生成给 Agent 用的 `architecture.md` 和给人读的 `design-review.md`，先讲用户流程，再讲方案与决策。交付前检查理由是否循环、来源是否支持选型、局部缺陷是否被放大、候选是否覆盖真正的选择；不通过就回到相关选型。此检查由 Agent 完成，不增加人工审批门。**Gate 1 评审方案。**
-4. **按团队规范分模块实施**：每个模块动手前先声明适用的规则、参考实现和预计改动的文件；新代码落在参考实现所在的包和层；完成一块验证一块，结果记为 `verified / partial / failed`。方案与代码冲突时，只回到该模块重新核实。
+4. **按团队规范分模块实施**：每个模块动手前先声明适用的规则、参考实现和预计改动的文件；新代码落在参考实现所在的目录/模块和层级；完成一块验证一块，结果记为 `verified / partial / failed`。方案与代码冲突时，只回到该模块重新核实。
 5. **验证并评审**：先验证各模块的成功、边界和失败场景，再跑跨模块主流程，并检查已有调用方和测试；随后由独立 `feature-devflow-reviewer` 审查。**Gate 2 处置审查结论。**
 
-子 Agent 均为只读，只返回结构化结论；只有编排器可以写入代码和计划文件，避免并发修改冲突。子 Agent 的数量随模块的不确定性缩放，高风险任务使用三个视角；若步骤 1 已核实某模块的现有调用与可复用代码，或模块仅做复用/小幅扩展而无真实架构取舍，步骤 2 会自动短路冗余的探索或架构派发。
+子 Agent 均为只读，只返回结构化结论；只有编排器可以写入代码和计划文件，避免并发修改冲突。视角数量随不确定性与风险缩放：步骤 1 和步骤 5 按整体任务风险决定（高风险使用三个视角），步骤 2 按**每个模块自身**的风险（`high-risk` / `standard`）缩放，避免高风险任务中的普通模块白白多开架构师；若步骤 1 已核实某模块的现有调用与可复用代码，或模块仅做复用/小幅扩展而无真实架构取舍，步骤 2 会自动短路冗余的探索或架构派发。
 
 公开实践调研优先寻找开源实现、产品实现指南和开发团队的一手经验，解释具体机制、典型流程与适用边界，再用平台/协议文档和安全规范核对。仅列规范或 API 名称不算回答工程选型；没有直接案例时说明检索范围，区分已证实能力与推导组合，并保留待核实任务。
 
@@ -82,11 +87,11 @@
   review.md          # Step 5 创建：独立审查报告、缺陷清单、Gate 2 处置记录
 ```
 
-上下文压缩或新会话续跑时，编排器按固定恢复顺序（`task_plan.md` → Step 4–5 读 `progress.md` → 按需读当前模块的 `architecture.md` / `findings.md`）恢复现场，避免丢失关键决策。
+上下文压缩或新会话续跑时，编排器先读 `task_plan.md`，再按当前阶段按需加载（Step 2 读 `findings.md` 的输入分类、耦合与相关模块 → Step 3 / Gate 1 读 `design-review.md` 第 1、5 节与 `architecture.md` → Step 4–5 读 `progress.md`、`review.md` 及当前模块的 `architecture.md`），避免丢失关键决策。
 
-仓库没有成文规范时，还会生成项目级的 `.planning/conventions.md`（项目约定卡），记录包结构、分层、命名、异常与响应模型、HTTP 调用和测试写法，并附样例文件路径，供之后的需求复用。
+仓库没有成文规范时，还会生成项目级的 `.planning/conventions.md`（项目约定卡），记录目录/模块结构、分层、命名、错误处理与数据/响应结构、外部调用方式和测试写法，并附样例文件路径，供之后的需求复用。
 
-它兼容 `planning-with-files` 与 `planning-with-files-zh` 的 `.planning/` 文件协议；即使未安装这两个 skill，插件也会自行维护同一套文件。
+它兼容 `planning-with-files` 与 `planning-with-files-zh` 的 `.planning/` 文件协议；即使未安装这两个 skill，插件也会自行维护同一套文件。插件会直接复用已有的 `.planning/` 目录或软链接，不会擅自修改 `.gitignore` 或提交规划文件；若 `.planning/` 尚未被 Git 跟踪或忽略，会先询问用户的处理偏好。
 
 ## 仓库结构
 
@@ -98,12 +103,18 @@
 plugins/
   feature-devflow/
     .codex-plugin/plugin.json               # Codex 插件清单
-    .claude-plugin/plugin.json              # Claude Code 插件清单
+    .claude-plugin/plugin.json              # Claude Code 插件清单（声明 claude-agents/）
     plugin.json                             # Antigravity 插件清单
-    skills/                                 # 三端共用 Skills（5 个）
-    templates/                              # 三端共用规划模板（7 份）
+    claude-agents/                          # Claude Code 原生只读子 Agent（由 sync-agents.py 生成）
+    skills/
+      feature-devflow/                      # 完全自包含的主 Skill
+        SKILL.md                            # 编排器主指令
+        references/                         # 派发、澄清与决策证据参考（3 份）
+        roles/                              # 子角色单一真相源（4 份）
+        templates/                          # 规划文件模板（7 份）
 docs/                                       # 改造设计与验收用例
 scripts/
+  sync-agents.py                            # 从 roles/ 同步生成 Claude Code 原生子 Agent
   check-plugin.py                           # 三端插件静态一致性校验脚本
 README.md
 README-En.md
@@ -161,7 +172,11 @@ ln -s /path/to/feature-devflow/plugins/feature-devflow ~/.gemini/config/plugins/
 
 ### 4. 通用 Agent Skills 目录（兼容其他支持 SKILL.md 的助手）
 
-也可以直接将 `plugins/feature-devflow/skills/*` 链接到 `~/.agents/skills/`（同时保持 `templates/` 位于相对路径 `../../templates/`，或将整个插件目录放在插件根目录下）。
+由于 `skills/feature-devflow/` 完全自包含（内置 `references/`、`roles/` 和 `templates/`），只需将这一个目录软链接到 `~/.agents/skills/` 即可：
+
+```bash
+ln -s /path/to/feature-devflow/plugins/feature-devflow/skills/feature-devflow ~/.agents/skills/feature-devflow
+```
 
 ### 调用方式
 
@@ -179,7 +194,13 @@ Use feature-devflow to plan this feature.
 
 ## 维护与发布校验
 
-修改 Skill、模板或任意宿主 `plugin.json` 后，先在仓库根目录运行静态一致性校验（同时校验 Codex / Claude Code / Antigravity 三端清单、版本号对齐、Markdown 相对链接、模板引用和子角色目录）：
+修改 `skills/feature-devflow/roles/*.md` 后，先重新生成 Claude Code 原生子 Agent 定义：
+
+```bash
+python3 scripts/sync-agents.py
+```
+
+修改 Skill、角色、模板或任意宿主 `plugin.json` 后，在仓库根目录运行静态一致性校验（校验三端清单、版本号对齐、Skill 内链不逃逸目录、模板引用、角色同步与 Claude Code 子 Agent 清单）：
 
 ```bash
 python3 scripts/check-plugin.py

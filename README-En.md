@@ -17,13 +17,18 @@ Explore the current state, split it into modules, and verify what can be reused 
 
 For medium-complexity or high-risk tasks, the plugin explores the current state and splits the requirement into modules, verifies reusable existing implementations and public practice per module, then produces a Chinese review document and waits for your approval. Only then does it implement module by module, and it independently reviews the resulting changes.
 
-## Included Skills
+## Included Skill and Child Roles
 
-- `feature-devflow`: the orchestrator and the only role permitted to modify production code, tests, and planning files.
-- `feature-devflow-explorer`: internal read-only codebase-exploration role (invoked by the orchestrator) that finds reusable implementations and project conventions.
-- `feature-devflow-researcher`: internal read-only engineering-practice research role (invoked by the orchestrator) that finds existing implementations and firsthand accounts, explains mechanisms and flows, and verifies applicability.
-- `feature-devflow-architect`: internal read-only architecture role (invoked by the orchestrator) that advises on a single module or coupled module group.
-- `feature-devflow-reviewer`: internal read-only post-implementation review role (invoked by the orchestrator) that checks defects, conformance to project conventions, and unneeded complexity.
+The plugin registers only **1 public Skill** (keeping internal roles out of the host's top-level Skill picker), and its directory is fully self-contained (`references/`, `roles/`, and `templates/` live inside it):
+
+- **`feature-devflow` (Skill)**: the orchestrator and the only role permitted to modify production code, tests, and planning files.
+
+Four internal read-only roles are defined once under `skills/feature-devflow/roles/` (registered on Claude Code via `claude-agents/` with tool allowlists, dispatched on Antigravity via read-only subagents with write tools disabled, and passed by absolute path on Codex and other hosts):
+
+- `explorer` (`feature-devflow-explorer`): maps reusable implementations, infrastructure primitives, execution flow, and project conventions.
+- `researcher` (`feature-devflow-researcher`): finds concrete open-source implementations and firsthand accounts, explains mechanisms and flows, and checks applicability.
+- `architect` (`feature-devflow-architect`): advises on a single module or coupled module group from repository and public-practice evidence.
+- `reviewer` (`feature-devflow-reviewer`): performs defect-first post-implementation review for correctness, project conventions, and unneeded complexity.
 
 ## Recommended Review Dependency
 
@@ -52,7 +57,7 @@ For medium-complexity and high-risk work, `feature-devflow` follows a **five-ste
 4. **Implement module by module under team conventions**: before each module, declare the applicable rules, the reference implementation, and the files expected to change; place new code where the reference implementation lives; verify each module before the next and record `verified / partial / failed`. When the plan conflicts with the code, return only to the affected module.
 5. **Verify and review**: verify success, boundary, and failure scenarios per module, run the cross-module main flow, and check existing callers and tests; then an independent `feature-devflow-reviewer` pass. **Gate 2 decides the review disposition.**
 
-Child agents are read-only and return structured reports. Only the orchestrator edits source code and planning files, preventing concurrent write conflicts. The number of child agents scales with a module's uncertainty (high-risk work uses three lenses), and Step 2 short-circuits redundant explorer or architect dispatches when Step 1 already verified local callers/reuse or when a module has no genuine design trade-off.
+Child agents are read-only and return structured reports. Only the orchestrator edits source code and planning files, preventing concurrent write conflicts. Lens counts scale with uncertainty and risk: Steps 1 and 5 follow the overall task risk (3 lenses for high-risk tasks), while Step 2 follows **each module's own risk** (`high-risk` / `standard`) so standard modules inside a high-risk task do not spawn a third architect. Step 2 also short-circuits redundant explorer or architect dispatches when Step 1 already verified local callers/reuse or when a module has no genuine design trade-off.
 
 Public-practice research prioritizes concrete open-source implementations, product implementation guides, and firsthand engineering accounts, explaining mechanisms, flows, and applicability before checking platform/protocol capabilities and safety requirements. Norms or API names alone do not answer an engineering choice. When no direct example is found, record the search scope, distinguish documented capabilities from inferred combinations, and retain actionable checks.
 
@@ -82,11 +87,11 @@ Each feature uses its own project-local planning directory, with **one clear own
   review.md          # Step 5: independent reviewer reports, findings, Gate 2 disposition
 ```
 
-When resuming after context compaction or in a new session, the orchestrator recovers state in a fixed order (`task_plan.md` → `progress.md` in Steps 4–5 → active module sections in `architecture.md` / `findings.md`) so key decisions are never lost.
+When resuming after context compaction or in a new session, the orchestrator reads `task_plan.md` first, then loads only what the active step needs (`findings.md` inputs/couplings/relevant modules in Step 2; sections 1 and 5 of `design-review.md` plus `architecture.md` in Step 3 / Gate 1; `progress.md`, `review.md`, and active module sections of `architecture.md` in Steps 4–5) so key decisions are never lost.
 
-When the repository has no written rules, the plugin also creates a project-level `.planning/conventions.md` (a conventions card) recording package structure, layering, naming, exception and response models, HTTP calls, and test style, each with a sample file path, for reuse by later features.
+When the repository has no written rules, the plugin also creates a project-level `.planning/conventions.md` (a conventions card) recording directory/module layout, layering, naming, error handling, data/response schemas, external calls, and test style, each with a sample file path, for reuse by later features.
 
-The plugin is compatible with the `.planning/` file protocol used by `planning-with-files` and `planning-with-files-zh`. It maintains the same files even when neither Skill is installed.
+The plugin is compatible with the `.planning/` file protocol used by `planning-with-files` and `planning-with-files-zh`. It maintains the same files even when neither Skill is installed. It reuses any existing `.planning/` directory or symlink as-is and never modifies `.gitignore` or commits planning files on its own; if `.planning/` is neither tracked nor ignored by Git, it asks the user how to handle it.
 
 ## Repository Structure
 
@@ -98,12 +103,18 @@ One shared source tree with zero-duplication manifests for Codex, Claude Code, a
 plugins/
   feature-devflow/
     .codex-plugin/plugin.json               # Codex plugin manifest
-    .claude-plugin/plugin.json              # Claude Code plugin manifest
+    .claude-plugin/plugin.json              # Claude Code plugin manifest (declares claude-agents/)
     plugin.json                             # Antigravity plugin manifest
-    skills/                                 # Shared Skills (5)
-    templates/                              # Shared planning templates (7)
+    claude-agents/                          # Generated Claude Code read-only subagents
+    skills/
+      feature-devflow/                      # Self-contained main Skill
+        SKILL.md                            # Orchestrator instructions
+        references/                         # Dispatch, clarification, and decision-evidence refs (3)
+        roles/                              # Single-source child role specs (4)
+        templates/                          # Shared planning templates (7)
 docs/                                       # Redesign notes and acceptance cases
 scripts/
+  sync-agents.py                            # Generates Claude Code subagents from roles/
   check-plugin.py                           # Multi-host static consistency check
 README.md
 README-En.md
@@ -161,7 +172,11 @@ Confirm **Feature DevFlow** is enabled on Antigravity's **Customizations / Plugi
 
 ### 4. Standard Agent Skills
 
-For other `SKILL.md`-compatible agents, link `plugins/feature-devflow/skills/*` into `~/.agents/skills/` (keeping `templates/` accessible at `../../templates/` relative to the main skill, or installing the full plugin folder).
+Because `skills/feature-devflow/` is fully self-contained (including `references/`, `roles/`, and `templates/`), linking that single folder into `~/.agents/skills/` is enough for any `SKILL.md`-compatible agent:
+
+```bash
+ln -s /path/to/feature-devflow/plugins/feature-devflow/skills/feature-devflow ~/.agents/skills/feature-devflow
+```
 
 ### Invoking the Plugin
 
@@ -179,7 +194,13 @@ Or in Chinese:
 
 ## Maintenance and Validation
 
-After updating any Skill, template, or host manifest, run the static consistency check from the repository root (validates all three host manifests, version alignment, relative Markdown links, template references, and child role directories):
+After editing any role file under `skills/feature-devflow/roles/`, regenerate the Claude Code agent definitions:
+
+```bash
+python3 scripts/sync-agents.py
+```
+
+After updating any Skill, role, template, or host manifest, run the static consistency check from the repository root (validates all three host manifests, version alignment, skill-contained Markdown links, template references, role sync, and the Claude Code agent list):
 
 ```bash
 python3 scripts/check-plugin.py

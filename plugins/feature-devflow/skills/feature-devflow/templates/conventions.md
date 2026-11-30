@@ -7,14 +7,14 @@ Create this file only when the repository has no written rules. Record what the 
 
 | Concern | Convention | Sample path |
 | --- | --- | --- |
-| Package structure | | |
+| Directory / module / package layout | | |
 | Layering and responsibilities | | |
 | Naming | | |
-| Endpoint paths and URL configuration | | |
-| External HTTP calls | | |
-| Exception handling and error responses | | |
-| Request and response models | | |
-| Configuration and dependency injection | | |
+| Routes / entry points and URL configuration | | |
+| External calls (HTTP, RPC, SDKs) | | |
+| Error / exception handling and error responses | | |
+| Data, request, and response schemas or models | | |
+| Configuration and dependency wiring | | |
 | Test style and location | | |
 
 ## Gaps and Unclear Areas

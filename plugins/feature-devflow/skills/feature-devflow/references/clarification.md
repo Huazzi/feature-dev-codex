@@ -16,7 +16,7 @@ When missing supplier evidence blocks a candidate, check which parts of the guar
 
 For each technical check, record in `task_plan.md`: missing evidence, next action and who can perform it or supply the input, completion condition and when it is needed, affected modules/choices and what changes if the assumption fails, and status with a result link. Execute available checks rather than only listing them. Keep evidence and results in `findings.md`; summarize only decision-relevant blockers in `design-review.md`, referencing the task instead of duplicating it.
 
-Close a check on evidence, including evidence that rules out the approach; in that case reopen the affected choices and dependents. Approval of a direction does not close a technical check. Essential unresolved checks block implementation readiness; later-stage checks retain their due step without requiring all production integration tests before Gate 1.
+Close a check on evidence, including evidence that rules out the approach; in that case reopen the affected choices and dependents. How open checks affect Gate 1 is defined once under "Readiness and Verification States" in `SKILL.md`; later-stage checks keep their due step and do not require production integration tests before Gate 1.
 
 ## Asking in Step 1
 

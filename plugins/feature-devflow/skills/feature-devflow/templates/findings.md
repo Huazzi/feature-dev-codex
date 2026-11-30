@@ -26,7 +26,7 @@ Classify per `references/decision-evidence.md` (business requirement, current ex
 | Need | Existing implementation (path) | Decision: reuse / extend / new | Evidence or reason |
 | --- | --- | --- | --- |
 
-Describe behavioral needs before selecting primitives. For applicable state, atomicity, or throttling needs, cite a reusable class and an existing caller.
+Describe behavioral needs before selecting primitives. For applicable state, atomicity, or throttling needs, cite a reusable module, component, or class and an existing caller.
 
 ### State and Failure Requirements (when applicable)
 
