@@ -91,7 +91,7 @@
 
 仓库没有成文规范时，还会生成项目级的 `.planning/conventions.md`（项目约定卡），记录目录/模块结构、分层、命名、错误处理与数据/响应结构、外部调用方式和测试写法，并附样例文件路径，供之后的需求复用。
 
-它兼容 `planning-with-files` 与 `planning-with-files-zh` 的 `.planning/` 文件协议；即使未安装这两个 skill，插件也会自行维护同一套文件。
+它兼容 `planning-with-files` 与 `planning-with-files-zh` 的 `.planning/` 文件协议；即使未安装这两个 skill，插件也会自行维护同一套文件。插件会直接复用已有的 `.planning/` 目录或软链接，不会擅自修改 `.gitignore` 或提交规划文件；若 `.planning/` 尚未被 Git 跟踪或忽略，会先询问用户的处理偏好。
 
 ## 仓库结构
 

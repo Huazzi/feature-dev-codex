@@ -46,7 +46,7 @@ Maintain `.planning/<feature-slug>/` with one owner per file (do not duplicate t
 | 4 | `progress.md` | Implementation declarations, scenario results, deviations |
 | 5 | `review.md` | Reviewer reports, findings, Gate 2 disposition |
 
-Update relevant files after every step and gate. Compatible with `planning-with-files`, but works without it. `design-review.md` is written in Chinese; other files follow the user's language.
+Update relevant files after every step and gate. Compatible with `planning-with-files`, but works without it. `design-review.md` is written in Chinese; other files follow the user's language. Reuse an existing `.planning/` directory or symlink as-is; never edit `.gitignore` or commit `.planning/` on your own—if `.planning/` is neither tracked nor ignored by Git, ask the user how they want it handled.
 
 ### Resume Protocol
 

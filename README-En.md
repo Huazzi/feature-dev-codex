@@ -91,7 +91,7 @@ When resuming after context compaction or in a new session, the orchestrator rea
 
 When the repository has no written rules, the plugin also creates a project-level `.planning/conventions.md` (a conventions card) recording directory/module layout, layering, naming, error handling, data/response schemas, external calls, and test style, each with a sample file path, for reuse by later features.
 
-The plugin is compatible with the `.planning/` file protocol used by `planning-with-files` and `planning-with-files-zh`. It maintains the same files even when neither Skill is installed.
+The plugin is compatible with the `.planning/` file protocol used by `planning-with-files` and `planning-with-files-zh`. It maintains the same files even when neither Skill is installed. It reuses any existing `.planning/` directory or symlink as-is and never modifies `.gitignore` or commits planning files on its own; if `.planning/` is neither tracked nor ignored by Git, it asks the user how to handle it.
 
 ## Repository Structure
 
