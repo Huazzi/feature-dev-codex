@@ -70,8 +70,11 @@ def main() -> int:
 
     # 2. Claude Code marketplace JSON
     claude_mp_version = None
+    claude_mp_description = None
     try:
         claude_mp = json.loads(CLAUDE_MARKETPLACE.read_text(encoding="utf-8"))
+        if not str(claude_mp.get("description", "")).strip():
+            errors.append(f"{CLAUDE_MARKETPLACE.relative_to(ROOT)} missing top-level description")
         entries = claude_mp.get("plugins", [])
         matched = [e for e in entries if e.get("name") == PLUGIN_NAME]
         if not matched:
@@ -83,11 +86,14 @@ def main() -> int:
                 if not target.is_dir():
                     errors.append(f"Claude Code marketplace path missing: {src}")
             claude_mp_version = str(matched[0].get("version", "")).strip()
+            claude_mp_description = str(matched[0].get("description", "")).strip()
     except Exception as exc:
         errors.append(f"Invalid {CLAUDE_MARKETPLACE.relative_to(ROOT)}: {exc}")
 
     # 3. Host plugin manifests (Codex, Claude Code, Antigravity)
     versions: dict[str, str] = {}
+    descriptions: dict[str, str] = {}
+    keywords_by_host: dict[str, list[str]] = {}
     for host, manifest_path in HOST_MANIFESTS.items():
         if not manifest_path.is_file():
             errors.append(f"Missing {host} manifest: {manifest_path.relative_to(ROOT)}")
@@ -103,19 +109,48 @@ def main() -> int:
                 errors.append(f"{host} manifest missing non-empty version")
             else:
                 versions[host] = base_semver(ver)
+            desc = str(data.get("description", "")).strip()
+            if not desc:
+                errors.append(f"{host} manifest missing non-empty description")
+            else:
+                descriptions[host] = desc
+            if "keywords" in data:
+                keywords_by_host[host] = list(data["keywords"])
+            if host == "antigravity" and "logo" in data:
+                logo = str(data["logo"]).strip()
+                logo_path = (PLUGIN_DIR / logo).resolve()
+                allowed_exts = {".png", ".svg", ".jpg", ".jpeg", ".webp"}
+                if (
+                    not logo
+                    or logo.startswith(("/", "http://", "https://"))
+                    or Path(logo).suffix.lower() not in allowed_exts
+                    or not logo_path.is_relative_to(PLUGIN_DIR.resolve())
+                    or not logo_path.is_file()
+                ):
+                    errors.append(
+                        f"antigravity manifest invalid logo '{logo}' (must be an existing relative asset)"
+                    )
         except Exception as exc:
             errors.append(f"Invalid {manifest_path.relative_to(ROOT)}: {exc}")
 
-    # 4. Version alignment across all hosts, Claude marketplace, and main SKILL.md
+    # 4. Version, description, and keywords alignment across manifests and SKILL.md
     main_fm = parse_frontmatter(MAIN_SKILL)
     workflow_version = main_fm.get("workflow-version", "")
     versions["SKILL.md"] = workflow_version
     if claude_mp_version:
         versions["claude-marketplace"] = base_semver(claude_mp_version)
+    if claude_mp_description:
+        descriptions["claude-marketplace"] = claude_mp_description
 
     unique_versions = {v for v in versions.values() if v}
     if len(unique_versions) != 1:
         errors.append(f"Version mismatch across manifests/SKILL.md: {versions}")
+
+    if len(set(descriptions.values())) != 1:
+        errors.append(f"Description mismatch across manifests: {descriptions}")
+
+    if len({tuple(sorted(kws)) for kws in keywords_by_host.values()}) > 1:
+        errors.append(f"Keywords mismatch across manifests: {keywords_by_host}")
 
     # 5. Skill frontmatter & directory name alignment
     skill_dirs = sorted(p for p in SKILLS_DIR.iterdir() if p.is_dir())
@@ -130,8 +165,13 @@ def main() -> int:
                 f"Skill name mismatch in {sfile.relative_to(ROOT)}: "
                 f"frontmatter '{fm.get('name')}' != dir '{sdir.name}'"
             )
-        if not fm.get("description"):
+        skill_desc = fm.get("description", "")
+        if not skill_desc:
             errors.append(f"Missing description in {sfile.relative_to(ROOT)}")
+        elif len(skill_desc) > 1024:
+            errors.append(
+                f"Description in {sfile.relative_to(ROOT)} exceeds 1024 chars ({len(skill_desc)})"
+            )
 
     # 6. Relative Markdown links inside plugins/feature-devflow/
     for md in sorted(PLUGIN_DIR.rglob("*.md")):

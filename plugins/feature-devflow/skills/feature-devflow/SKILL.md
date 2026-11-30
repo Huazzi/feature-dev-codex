@@ -2,7 +2,7 @@
 name: feature-devflow
 description: Use this skill for medium or large feature work that benefits from splitting the requirement into modules, reusing existing code and public practice before designing, getting one human-readable plan approved, implementing module by module, and reviewing independently. Skip it for simple local edits.
 metadata:
-  source: https://github.com/anthropics/claude-code/tree/main/plugins/feature-dev
+  inspired-by: https://github.com/anthropics/claude-code/tree/main/plugins/feature-dev
   supported-hosts: Codex, Claude Code, Antigravity
   workflow-version: 1.1.0
 ---

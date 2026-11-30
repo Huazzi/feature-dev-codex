@@ -1,5 +1,6 @@
 {
   "name": "huazzi-plugins",
+  "description": "Cross-host AI coding agent plugins by Huazzi.",
   "owner": {
     "name": "Huazzi"
   },
