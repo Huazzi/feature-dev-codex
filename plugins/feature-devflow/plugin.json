@@ -1,7 +1,7 @@
 {
   "name": "feature-devflow",
   "displayName": "Feature DevFlow",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Module-by-module, reuse-first feature development workflow for AI coding agents with human-reviewable plans and two approval gates.",
   "author": {
     "name": "Huazzi"

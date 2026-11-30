@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import sys
@@ -21,16 +22,17 @@ HOST_MANIFESTS = {
 }
 
 SKILLS_DIR = PLUGIN_DIR / "skills"
-TEMPLATES_DIR = PLUGIN_DIR / "templates"
-MAIN_SKILL = SKILLS_DIR / PLUGIN_NAME / "SKILL.md"
-DISPATCH_REF = SKILLS_DIR / PLUGIN_NAME / "references" / "dispatch.md"
+MAIN_SKILL_DIR = SKILLS_DIR / PLUGIN_NAME
+MAIN_SKILL = MAIN_SKILL_DIR / "SKILL.md"
+TEMPLATES_DIR = MAIN_SKILL_DIR / "templates"
+ROLES_DIR = MAIN_SKILL_DIR / "roles"
+DISPATCH_REF = MAIN_SKILL_DIR / "references" / "dispatch.md"
 
 LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
-ROLE_RE = re.compile(r"`(feature-devflow-[a-z-]+)`")
 
 
 def parse_frontmatter(path: Path) -> dict[str, str]:
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     if not text.startswith("---\n"):
         return {}
     end = text.find("\n---\n", 4)
@@ -146,22 +148,59 @@ def main() -> int:
                     f"Broken link in {md.relative_to(ROOT)}: '{target}' "
                     f"(resolved to {resolved})"
                 )
+            # Skills must stay self-contained: hosts may install or cache a
+            # skill directory on its own, so links must not leave it.
+            if md.is_relative_to(SKILLS_DIR):
+                skill_root = SKILLS_DIR / md.relative_to(SKILLS_DIR).parts[0]
+                if not resolved.is_relative_to(skill_root.resolve()):
+                    errors.append(
+                        f"Link escapes its skill directory in {md.relative_to(ROOT)}: '{target}'"
+                    )
+            elif md.parent.name == "claude-agents":
+                errors.append(
+                    f"Relative link in generated agent {md.relative_to(ROOT)}: '{target}' "
+                    "(role files must not use relative links)"
+                )
 
-    # 7. Template directory path & references in main SKILL.md
+    # 7. Templates live inside the main skill and are all referenced by it
     main_text = MAIN_SKILL.read_text(encoding="utf-8")
-    if not (MAIN_SKILL.parent / "../../templates").resolve().is_dir():
-        errors.append("Relative template path '../../templates' from main SKILL.md does not exist")
+    if not TEMPLATES_DIR.is_dir():
+        errors.append(f"Template directory missing: {TEMPLATES_DIR.relative_to(ROOT)}")
     for tpl in sorted(TEMPLATES_DIR.glob("*.md")):
         if tpl.name not in main_text:
             errors.append(
                 f"Template '{tpl.name}' is not referenced in {MAIN_SKILL.relative_to(ROOT)}"
             )
 
-    # 8. Child roles referenced in dispatch.md exist under skills/
+    # 8. Role files are listed in dispatch.md, and Claude Code agents are in sync
     dispatch_text = DISPATCH_REF.read_text(encoding="utf-8")
-    for role in sorted(set(ROLE_RE.findall(dispatch_text))):
-        if not (SKILLS_DIR / role / "SKILL.md").is_file():
-            errors.append(f"Child role '{role}' referenced in dispatch.md has no skill directory")
+    role_files = sorted(ROLES_DIR.glob("*.md"))
+    if not role_files:
+        errors.append(f"No role files in {ROLES_DIR.relative_to(ROOT)}")
+    for role_file in role_files:
+        if f"`{role_file.name}`" not in dispatch_text:
+            errors.append(f"Role file '{role_file.name}' is not listed in dispatch.md")
+        if role_file.read_text(encoding="utf-8").startswith("---"):
+            errors.append(
+                f"Role file {role_file.relative_to(ROOT)} has frontmatter; roles are not skills"
+            )
+
+    spec = importlib.util.spec_from_file_location("sync_agents", ROOT / "scripts" / "sync-agents.py")
+    sync_agents = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync_agents)  # type: ignore[union-attr]
+    for problem in sync_agents.stale_agents():
+        errors.append(f"Claude Code agent out of sync: {problem} (run scripts/sync-agents.py)")
+
+    claude_manifest = json.loads(HOST_MANIFESTS["claude-code"].read_text(encoding="utf-8"))
+    declared = set(claude_manifest.get("agents", []))
+    expected = {
+        f"./{sync_agents.agent_path(role).relative_to(PLUGIN_DIR).as_posix()}"
+        for role in sync_agents.ROLES
+    }
+    if declared != expected:
+        errors.append(
+            f"Claude Code manifest 'agents' {sorted(declared)} != generated agents {sorted(expected)}"
+        )
 
     if errors:
         print("Plugin consistency check FAILED:", file=sys.stderr)
@@ -170,11 +209,12 @@ def main() -> int:
         return 1
 
     resolved_ver = next(iter(unique_versions))
+    skill_label = "skill" if len(skill_dirs) == 1 else "skills"
     print(
         f"Plugin consistency check PASSED "
         f"(name={PLUGIN_NAME}, version={resolved_ver}, "
-        f"{len(HOST_MANIFESTS)} host manifests, {len(skill_dirs)} skills, "
-        f"{len(list(TEMPLATES_DIR.glob('*.md')))} templates)."
+        f"{len(HOST_MANIFESTS)} host manifests, {len(skill_dirs)} {skill_label}, "
+        f"{len(role_files)} roles, {len(list(TEMPLATES_DIR.glob('*.md')))} templates)."
     )
     return 0
 
